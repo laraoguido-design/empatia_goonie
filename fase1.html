@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fase 1 - A Toca das Descobertas</title>
+</head>
+<body>
+
+    <div class="cenario-container">
+        <img src="img/fase1_backgroundCor.png" alt="Toca Subterrânea" class="background-fase" id="fundo-fase">
+
+        <div class="nevoa-container">
+            <div class="nevoa-elemento nevoa-1"></div>
+            <div class="nevoa-elemento nevoa-2"></div>
+        </div>
+
+        <div class="folhas-container">
+            <div class="folha f1"></div>
+            <div class="folha f2"></div>
+            <div class="folha f3"></div>
+            <div class="folha f4"></div>
+            <div class="folha f5"></div>
+        </div>
+
+        <div class="faixa-cinematica"></div>
+
+        <div class="goonie-container">
+            <div class="balao-fala cursor-clique" id="balao-goonie" onclick="interagirComGoonie()">
+                Nossa... a Toca das Descobertas perdeu toda a sua cor. O egoísmo secou este lugar...  (Clique para continuar)
+            </div>
+            <div class="goonie">
+                <img src="img/goonie1.png" alt="Goonie">
+            </div>
+        </div>
+
+        <div class="zona-clique" id="item-oculos" style="top: 65%; left: 49%; width: 50px; height: 30px; position: absolute;" onclick="encontrarObjeto('oculos')"></div>
+        <div class="zona-clique" id="item-guardachuva" style="top: 68%; left: 73%; width: 30px; height: 110px; position: absolute;" onclick="encontrarObjeto('guardachuva')"></div>
+        <div class="zona-clique" id="item-broto" style="top: 63%; left: 69%; width: 40px; height: 60px; position: absolute;" onclick="encontrarObjeto('broto')"></div>
+        <div class="zona-clique" id="item-chave" style="top: 33%; left: 91%; width: 60px; height: 40px; position: absolute;" onclick="encontrarObjeto('chave')"></div>
+
+        <div class="modal-painel" id="painel-conceito">
+            <h2 id="titulo-conceito">Objeto Encontrado!</h2>
+            <p id="texto-conceito">Explicação sobre empatia...</p>
+            <button onclick="fecharPainel()">Continuar Buscando</button>
+        </div>
+    </div>
+
+    <script>
+        const objetosEncontrados = {
+            oculos: false,
+            guardachuva: false,
+            broto: false,
+            chave: false
+        };
+
+        let quantidadeAchados = 0;
+        let passoIntroducao = 0;
+        let introducaoConcluida = false;
+
+        const dialogosIntroducao = [
+            "Para trazer a vida de volta, precisamos encontrar os 4 Amuletos da Empatia escondidos aqui pela toca...  (Clique)",
+            "Eles estão bem camuflados! Se precisar de ajuda, clique em mim a qualquer momento para ouvir uma pista poética. Vamos começar?"
+        ];
+
+        const pistesObjetos = [
+            { id: "oculos", pista: " Pista: Procure por algo que nos ajuda a enxergar as situações através dos olhos de quem está sofrendo..." },
+            { id: "guardachuva", pista: " Pista: Há um amuleto feito para nos proteger e caminhar junto com o outro, mesmo sob uma forte tempestade..." },
+            { id: "broto", pista: " Pista: Busque uma sementinha de validação... algo que mostre que o sentimento do outro é real e importa." },
+            { id: "chave", pista: " Pista: Procure bem alto por algo capaz de abrir corações e destravar conexões reais através da escuta atenta..." }
+        ];
+
+        const dadosObjetos = {
+            oculos: { titulo: " Lentes da Perspectiva", texto: "Empatia é conseguir enxergar o mundo através dos olhos do outro...", falaGoonie: "Incrível! As Lentes da Perspectiva! Restam " },
+            guardachuva: { titulo: " Guarda-Chuva da Presença", texto: "Praticar empatia não significa consertar a vida...", falaGoonie: "Você achou o Guarda-Chuva! Restam " },
+            broto: { titulo: " Broto da Validação", texto: "Quando ouvimos alguém e dizemos que os sentimentos dele importam...", falaGoonie: "O Broto da Validação! Restam " },
+            chave: { titulo: " Chave da Escuta Ativa", texto: "Ouvir de verdade exige abrir o coração...", falaGoonie: "A Chave da Escuta! Restam " }
+        };
+
+        function interagirComGoonie() {
+            const balao = document.getElementById('balao-goonie');
+            if (!introducaoConcluida) {
+                if (passoIntroducao < dialogosIntroducao.length) {
+                    balao.innerText = dialogosIntroducao[passoIntroducao];
+                    passoIntroducao++;
+                } else {
+                    introducaoConcluida = true;
+                    balao.innerText = "Estou de olho! Clique em mim se precisar de uma pista dos amuletos que faltam. ";
+                    balao.classList.remove('cursor-clique');
+                }
+                return;
+            }
+            const itensFaltantes = pistesObjetos.filter(item => !objetosEncontrados[item.id]);
+            if (itensFaltantes.length > 0) {
+                balao.innerText = itensFaltantes[0].pista;
+            }
+        }
+
+        function criarParticulas(elementoPai) {
+            for (let i = 0; i < 12; i++) {
+                const particula = document.createElement('div');
+                particula.classList.add('particula-magica');
+                
+                const posX = Math.random() * elementoPai.offsetWidth;
+                const posY = Math.random() * elementoPai.offsetHeight;
+                particula.style.left = `${posX}px`;
+                particula.style.top = `${posY}px`;
+                
+                const tamanho = Math.random() * 3 + 3;
+                particula.style.width = `${tamanho}px`;
+                particula.style.height = `${tamanho}px`;
+                
+                particula.style.animationDelay = `${Math.random() * 0.3}s`;
+                
+                elementoPai.appendChild(particula);
+                
+                setTimeout(() => {
+                    particula.remove();
+                }, 1000);
+            }
+        }
+
+        function encontrarObjeto(idItem) {
+            if (!introducaoConcluida || objetosEncontrados[idItem]) return;
+
+            objetosEncontrados[idItem] = true;
+            
+            const elementoZona = document.getElementById(`item-${idItem}`);
+            criarParticulas(elementoZona);
+            elementoZona.style.pointerEvents = 'none';
+
+            quantidadeAchados++;
+            const novaSaturacao = quantidadeAchados * 0.25;
+            document.getElementById('fundo-fase').style.filter = `saturate(${novaSaturacao})`;
+
+            const faltam = 4 - quantidadeAchados;
+            let complementoFalta = faltam === 1 ? "apenas 1 amuleto!" : `${faltam} amuletos!`;
+            
+            if (faltam === 0) {
+                document.getElementById('balao-goonie').innerText = "Você encontrou o último amuleto! Fantástico!";
+            } else {
+                document.getElementById('balao-goonie').innerText = dadosObjetos[idItem].falaGoonie + complementoFalta;
+            }
+
+            document.getElementById('titulo-conceito').innerText = dadosObjetos[idItem].titulo;
+            document.getElementById('texto-conceito').innerText = dadosObjetos[idItem].texto;
+            document.getElementById('painel-conceito').style.display = 'block';
+
+            verificarVitoria();
+        }
+
+        function fecharPainel() {
+            document.getElementById('painel-conceito').style.display = 'none';
+            if (quantidadeAchados < 4) {
+                document.getElementById('balao-goonie').innerText = `Muito bem! Já recuperamos ${quantidadeAchados}/4 da cor deste lugar. Clique em mim se precisar de pistas!`;
+                document.getElementById('balao-goonie').classList.add('cursor-clique');
+            }
+        }
+
+        function verificarVitoria() {
+            const todosAchados = Object.values(objetosEncontrados).every(status => status === true);
+            if (todosAchados) {
+                setTimeout(() => {
+                    document.getElementById('balao-goonie').innerText = "Sensacional! Conseguimos recuperar todos os amuletos da Fase 1! ";
+                    document.getElementById('balao-goonie').classList.remove('cursor-clique');
+                    
+                    const botao = document.querySelector('#painel-conceito button');
+                    document.getElementById('titulo-conceito').innerText = " Fase Concluída!";
+                    document.getElementById('texto-conceito').innerText = "Você provou que tem olhos atentos e sensíveis para a empatia.";
+                    botao.innerText = "Voltar para o Mapa";
+                    botao.onclick = () => window.location.href = 'index.html';
+                    document.getElementById('painel-conceito').style.display = 'block';
+                }, 1000);
+            }
+        }
+    </script>
+
+</body>
+
+<style>
+/* ====================================
+   1. LAYOUT DA TELA E BACKGROUND
+   ==================================== */
+body {
+    margin: 0; padding: 0;
+    width: 100vw; height: 100vh;
+    background-color: #1a120b;
+    overflow: hidden;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex; justify-content: center; align-items: center;
+}
+
+.cenario-container {
+    position: relative;
+    width: 100vw; height: 100vh;
+    max-width: 1920px; max-height: 1080px;
+    overflow: hidden;
+}
+
+.background-fase {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: saturate(0); 
+    transition: filter 1.2s ease-in-out;
+}
+
+.faixa-cinematica {
+    position: absolute; bottom: 0; left: 0;
+    width: 100%; height: 25vh;
+    background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 100%);
+    z-index: 4; pointer-events: none;
+}
+
+/* ====================================
+   2. EFEITOS AMBIENTAIS ADICIONADOS
+   ==================================== */
+
+/* --- EFEITO A: NÉVOA DINÂMICA --- */
+.nevoa-container {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 2; /* Fica logo acima do fundo, mas sob o Goonie */
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.nevoa-elemento {
+    position: absolute;
+    width: 200%; height: 100%;
+    background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 70%);
+    opacity: 0.04; /* Quase invisível para manter a elegância */
+}
+
+.nevoa-1 {
+    top: -10%; left: 0;
+    animation: moverNevoaDireita 45s linear infinite;
+}
+
+.nevoa-2 {
+    bottom: -10%; right: 0;
+    animation: moverNevoaEsquerda 60s linear infinite;
+}
+
+@keyframes moverNevoaDireita {
+    0% { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes moverNevoaEsquerda {
+    0% { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(50%, 0, 0); }
+}
+
+/* --- EFEITO B: QUEDA DE FOLHAS --- */
+.folhas-container {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 3;
+    pointer-events: none; /* Crucial para o jogador conseguir clicar através delas */
+}
+
+.folha {
+    position: absolute;
+    width: 14px; height: 14px;
+    background-color: #ba6b25; /* Tom terroso outonal harmônico */
+    border-radius: 0 100% 0 100%; /* Formato de folha estilizada */
+    opacity: 0.25;
+    top: -20px;
+}
+
+/* Ritmos e posições iniciais variadas para que as folhas não caiam juntas */
+.f1 { left: 15%; animation: quedaFolha 12s linear infinite; animation-delay: 0s; }
+.f2 { left: 35%; animation: quedaFolha 15s linear infinite; animation-delay: 3s; width: 10px; height: 10px; }
+.f3 { left: 55%; animation: quedaFolha 10s linear infinite; animation-delay: 1s; }
+.f4 { left: 75%; animation: quedaFolha 18s linear infinite; animation-delay: 5s; width: 12px; height: 12px; }
+.f5 { left: 90%; animation: quedaFolha 13s linear infinite; animation-delay: 2s; }
+
+@keyframes quedaFolha {
+    0% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+        opacity: 0;
+    }
+    10% { opacity: 0.25; }
+    90% { opacity: 0.25; }
+    100% {
+        /* Movimento diagonal suave + rotação completa no eixo */
+        transform: translate3d(80px, 105vh, 0) rotate(540deg);
+        opacity: 0;
+    }
+}
+
+/* ====================================
+   3. ELEMENTOS INTERATIVOS E PARTÍCULAS
+   ==================================== */
+.zona-clique {
+    position: absolute;
+    background-color: rgba(255, 255, 255, 0); 
+    cursor: pointer;
+    z-index: 15; /* Subiu o z-index para garantir clique acima da névoa e folhas */
+    overflow: visible; 
+}
+
+.zona-clique:hover {
+    background-color: rgba(230, 126, 34, 0.1); 
+    border-radius: 5px;
+}
+
+.particula-magica {
+    position: absolute;
+    background-color: #f1c40f; 
+    border-radius: 50%; 
+    pointer-events: none; 
+    opacity: 0;
+    box-shadow: 0 0 4px 1px rgba(241, 196, 15, 0.6); 
+    animation: explodirParticula 1s ease-out forwards;
+}
+
+@keyframes explodirParticula {
+    0% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(-35px) scale(0); 
+        opacity: 0;
+    }
+}
+
+/* ====================================
+   4. CONFIGURAÇÃO DO GOONIE
+   ==================================== */
+.goonie-container {
+    position: absolute; left: 2%; bottom: -10%; 
+    display: flex; flex-direction: column; align-items: center; 
+    z-index: 20;
+}
+
+.goonie img {
+    width: 440px; height: auto; display: block;
+}
+
+.balao-fala {
+    background: #fcf9f2;
+    border: 2px solid #8b5e34;
+    color: #5a3d21;
+    padding: 12px 18px;
+    border-radius: 18px;
+    font-size: 0.95rem; font-weight: 600;
+    max-width: 250px; text-align: center;
+    margin-bottom: 10px; 
+    box-shadow: 0 6px 12px rgba(0,0,0,0.25);
+    position: relative;
+    pointer-events: auto; 
+    transition: transform 0.2s ease;
+}
+
+.cursor-clique { cursor: pointer; }
+.cursor-clique:hover { transform: scale(1.03); background: #fffdf9; }
+
+.balao-fala::after {
+    content: ''; position: absolute;
+    bottom: -10px; left: 50%; transform: translateX(-50%);
+    border-width: 10px 10px 0; border-style: solid; border-color: #fcf9f2 transparent;
+}
+
+/* ====================================
+   5. CONCEITO PEDAGÓGICO (MODAL)
+   ==================================== */
+.modal-painel {
+    position: absolute; top: 40%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: #fcf9f2;
+    border: 3px solid #8b5e34;
+    padding: 25px 30px;
+    border-radius: 20px;
+    width: 380px; text-align: center;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+    z-index: 100; display: none; 
+    animation: popupEmersao 0.3s ease;
+}
+
+.modal-painel h2 { margin-top: 0; color: #8b5e34; font-size: 1.4rem; }
+.modal-painel p { color: #5a3d21; font-size: 1rem; line-height: 1.5; margin-bottom: 20px; }
+.modal-painel button {
+    background-color: #e67e22; color: white; border: none;
+    padding: 10px 20px; font-size: 0.95rem; font-weight: bold;
+    border-radius: 10px; cursor: pointer; transition: background 0.2s;
+}
+.modal-painel button:hover { background-color: #d35400; }
+
+@keyframes popupEmersao {
+    from { transform: translate(-50%, -40%) scale(0.9); opacity: 0; }
+    to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+</style>
+</html>
