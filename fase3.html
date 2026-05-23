@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fase 3 - O Despertar do Vilarejo</title>
+    <style>
+        body { margin: 0; padding: 0; width: 100vw; height: 100vh; overflow: hidden; background: #1a120b; font-family: 'Segoe UI', sans-serif; user-select: none; }
+        
+        /* CENÁRIO RÚSTICO */
+        .cenario-fundo { position: absolute; width: 100%; height: 100%; object-fit: cover; z-index: 1; filter: brightness(0.5); transition: 2s ease; }
+        .faixa { position: absolute; width: 100%; height: 8vh; background: #000; z-index: 20; box-shadow: 0 0 20px #000; }
+        .topo { top: 0; } .baixo { bottom: 0; }
+
+        /* GOONIE GIGANTE NA DIREITA (ESTILO VISUAL NOVEL) */
+        .goonie-container { 
+            position: absolute; right: -15%; bottom: -20%; width: 900px; z-index: 5; 
+            transition: transform 0.5s ease, filter 0.5s; 
+        }
+        .goonie-container img { width: 100%; height: auto; }
+
+        /* SISTEMA DE LUZES DAS CASINHAS (OVERLAYS) */
+        .luz-casinha {
+            position: absolute; background: radial-gradient(circle, rgba(255,230,150,0.8) 0%, rgba(255,150,50,0) 70%);
+            width: 150px; height: 150px; z-index: 2; opacity: 0; transition: opacity 2s ease;
+            pointer-events: none;
+        }
+        /* Ajuste estas posições abaixo para baterem com as janelas da sua imagem */
+        #luz1 { top: 40%; left: 15%; }
+        #luz2 { top: 60%; right: 25%; }
+        #luz3 { top: 30%; right: 10%; }
+        #luz4 { top: 70%; left: 35%; }
+
+        /* ANIMAÇÃO DA ÁRVORE PULSANDO */
+        .arvore-pulso {
+            position: absolute; width: 100%; height: 100%; top: 0; left: 0;
+            background: radial-gradient(circle, rgba(100,255,100,0.15) 0%, transparent 70%);
+            z-index: 2; opacity: 0; pointer-events: none;
+        }
+        .pulsar { animation: pulseVerde 3s infinite ease-in-out; }
+        @keyframes pulseVerde { 0%, 100% { opacity: 0.2; } 50% { opacity: 0.6; } }
+
+        /* INTERFACE DE JOGO */
+        .container-barra { position: absolute; top: 11%; left: 50%; transform: translateX(-50%); width: 40%; background: rgba(0,0,0,0.7); border: 2px solid #a07855; padding: 6px; border-radius: 12px; z-index: 25; text-align: center; }
+        .barra { height: 18px; width: 0%; background: linear-gradient(90deg, #ffcc33, #ff9f43); border-radius: 8px; transition: width 0.3s ease; }
+        .texto-barra { color: #fffdf5; font-size: 0.9rem; font-weight: bold; margin-top: 5px; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* FOLHAS E FRUTOS */
+        .item-flutuante {
+            position: absolute; padding: 10px 18px; border-radius: 25px; font-weight: bold;
+            font-size: 1.1rem; cursor: pointer; z-index: 10; box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+            animation: cairEFlutuar linear forwards; border: 2px solid rgba(255,255,255,0.3);
+        }
+        .folha { background: #556b2f; color: #fff; border-radius: 5px 25px 5px 25px; } /* Formato de folha */
+        .fruto { background: #8b4513; color: #fff; border-radius: 50%; } /* Formato de fruto/noz */
+        .apatia { background: #4a4a4a !important; color: #bbb !important; border: 1px solid #222 !important; }
+
+        @keyframes cairEFlutuar {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* BALÃO DE DIÁLOGO */
+        .balao-dialogo {
+            position: absolute; top: 11%; left: 50%; transform: translateX(-50%);
+            width: 50%; max-width: 600px; background: rgba(255, 255, 255, 0.98);
+            border: 4px solid #8b5a2b; border-radius: 15px; padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6); z-index: 30; text-align: center;
+        }
+        .nome { font-weight: bold; color: #8b5a2b; text-transform: uppercase; margin-bottom: 8px; font-size: 1.2rem; }
+        .texto { font-size: 1.2rem; color: #332211; line-height: 1.4; margin-bottom: 15px; min-height: 60px; }
+        .btn { background: #8b5a2b; color: white; border: none; padding: 10px 25px; border-radius: 6px; cursor: pointer; font-size: 1rem; }
+
+        /* CRÉDITOS FINAIS */
+        #tela-creditos {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: #000; color: #fff; z-index: 100; display: none;
+            flex-direction: column; align-items: center; justify-content: center; text-align: center;
+            animation: fadeIn 2s;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .dano-tela { animation: flashVermelho 0.3s linear; }
+        @keyframes flashVermelho { 0%, 100% { box-shadow: inset 0 0 0px transparent; } 50% { box-shadow: inset 0 0 150px rgba(255,0,0,0.5); } }
+    </style>
+</head>
+<body id="corpo-fase">
+
+    <div class="faixa topo"></div>
+    <div class="faixa baixo"></div>
+
+    <div id="luz1" class="luz-casinha"></div>
+    <div id="luz2" class="luz-casinha"></div>
+    <div id="luz3" class="luz-casinha"></div>
+    <div id="luz4" class="luz-casinha"></div>
+    <div id="pulso-arvore" class="arvore-pulso"></div>
+
+    <img src="img/fase3_background.png" id="fundo-img" class="cenario-fundo" alt="Vilarejo">
+
+    <div class="container-barra" id="placar" style="display: none;">
+        <div class="barra" id="progresso"></div>
+        <div class="texto-barra" id="label-barra">Conexão do Vilarejo: 0%</div>
+    </div>
+
+    <div class="balao-dialogo" id="caixa-fala">
+        <div class="nome" id="autor">Goonie</div>
+        <p class="texto" id="fala">Este é o coração do nosso vilarejo. As luzes se apagaram porque as pessoas pararam de se ouvir... Mas nós vamos trazer o calor de volta!</p>
+        <div id="acoes"><button class="btn" onclick="iniciarJogo()">Começar Colheita</button></div>
+    </div>
+
+    <div class="goonie-container" id="goonie-box">
+        <img src="img/goonie1.png" id="goonie-img" alt="Goonie">
+    </div>
+
+    <div id="tela-creditos">
+        <h1 style="color: #ffcc33;">Jornada Concluída</h1>
+        <p style="font-size: 1.4rem; max-width: 600px;">"A empatia é a ponte que construímos quando decidimos que ninguém deve caminhar sozinho no escuro."</p>
+        <br><br>
+        <button class="btn" onclick="voltarAoMenu()">Recomeçar</button>
+    </div>
+
+    <script>
+        let pontos = 0;
+        let jogoAtivo = false;
+        let geradorInterval;
+        let tempoGeracao = 900;
+        let falasFinaisIndice = 0;
+
+        const palavrasBoas = ["Escuta Ativa", "Acolhimento", "Respeito", "Paciência", "Carinho", "Sem Julgamentos", "Apoio"];
+        const palavrasRuins = ["Indiferença", "Grosseria", "Orgulho", "Frieza", "Desprezo", "Egoísmo", "Fofoca"];
+
+        const falasFinais = [
+            "Olhe em volta... As luzes voltaram porque nós escolhemos ouvir. A empatia não é sobre concordar com todos ou consertar a dor alheia num passe de mágica.",
+            "É sobre ter a coragem de sentar ao lado de alguém no escuro, ouvir sem julgar e dizer: 'Eu não sei exatamente como é passar por isso, mas você não está sozinho.'",
+            "A verdadeira colheita hoje foi a sabedoria que você trouxe para o nosso jardim. Leve essa escuta atenta para o seu mundo. Obrigado por caminhar comigo!"
+        ];
+
+        function iniciarJogo() {
+            document.getElementById('caixa-fala').style.display = 'none';
+            document.getElementById('placar').style.display = 'block';
+            jogoAtivo = true;
+            geradorInterval = setInterval(criarItem, tempoGeracao);
+        }
+
+        function criarItem() {
+            if (!jogoAtivo) return;
+
+            const item = document.createElement('div');
+            const ehBoa = Math.random() > 0.4; 
+            const ehFruto = Math.random() > 0.5;
+
+            item.className = `item-flutuante ${ehFruto ? 'fruto' : 'folha'} ${ehBoa ? '' : 'apatia'}`;
+            item.innerText = ehBoa 
+                ? palavrasBoas[Math.floor(Math.random() * palavrasBoas.length)]
+                : palavrasRuins[Math.floor(Math.random() * palavrasRuins.length)];
+
+            item.style.left = `${15 + Math.random() * 60}%`; 
+            item.style.animationDuration = `${3 + Math.random() * 2}s`;
+
+            item.onclick = () => {
+                if (!jogoAtivo) return;
+                if (ehBoa) {
+                    pontos += 10;
+                    if (pontos > 100) pontos = 100;
+                    atualizarEstadoVisual();
+                } else {
+                    pontos -= 15;
+                    if (pontos < 0) pontos = 0;
+                    document.getElementById('corpo-fase').classList.add('dano-tela');
+                    setTimeout(() => document.getElementById('corpo-fase').classList.remove('dano-tela'), 300);
+                }
+                atualizarInterface();
+                item.remove();
+                if (pontos >= 100) ganharJogo();
+            };
+
+            document.body.appendChild(item);
+            setTimeout(() => { if(item.parentNode) item.remove(); }, 5000);
+        }
+
+        function atualizarEstadoVisual() {
+            // Lógica de acender casinhas e aumentar velocidade
+            if (pontos >= 25) document.getElementById('luz1').style.opacity = '1';
+            if (pontos >= 50) {
+                document.getElementById('luz2').style.opacity = '1';
+                document.getElementById('pulso-arvore').classList.add('pulsar');
+                // Aumenta a dificuldade
+                clearInterval(geradorInterval);
+                geradorInterval = setInterval(criarItem, 500); 
+            }
+            if (pontos >= 75) document.getElementById('luz3').style.opacity = '1';
+            if (pontos >= 100) document.getElementById('luz4').style.opacity = '1';
+        }
+
+        function atualizarInterface() {
+            document.getElementById('progresso').style.width = `${pontos}%`;
+            document.getElementById('label-barra').innerText = `Conexão do Vilarejo: ${pontos}%`;
+        }
+
+        function ganharJogo() {
+            jogoAtivo = false;
+            clearInterval(geradorInterval);
+            document.querySelectorAll('.item-flutuante').forEach(i => i.remove());
+            
+            // Final Feliz Visual
+            document.getElementById('fundo-img').style.filter = "brightness(1.1) saturate(1.2)";
+            document.getElementById('placar').style.display = 'none';
+            
+            // Inicia sequência de falas finais
+            proximaFalaFinal();
+        }
+
+        function proximaFalaFinal() {
+            document.getElementById('caixa-fala').style.display = 'block';
+            if (falasFinaisIndice < falasFinais.length) {
+                document.getElementById('fala').innerText = falasFinais[falasFinaisIndice];
+                document.getElementById('acoes').innerHTML = `<button class="btn" onclick="proximaFalaFinal()">Continuar...</button>`;
+                falasFinaisIndice++;
+            } else {
+                document.getElementById('acoes').innerHTML = `<button class="btn" onclick="mostrarCreditos()">Finalizar Jornada</button>`;
+            }
+        }
+
+        function mostrarCreditos() {
+            document.getElementById('tela-creditos').style.display = 'flex';
+        }
+
+        function voltarAoMenu() {
+            localStorage.clear(); // Limpa o progresso do mapa
+            window.location.href = 'jogar.html';
+        }
+    </script>
+</body>
+</html>

@@ -46,7 +46,7 @@
     </div>
 
     <script>
-        // Falas do Começo do Jogo (Fase 1)
+        // Falas do Começo do Jogo (Antes da Fase 1)
         const falasIntroducao = [
             "Ei... psiu! Aqui embaixo! Que bom que você apareceu. Meu nome é Goonie! ",
             "Está vendo este meu cachecol? Ele costumava ser cheio de cores quentes...",
@@ -55,15 +55,21 @@
             "Vamos começar pela Fase 1? Clique nela para iniciarmos nossa colheita de sabedoria! "
         ];
 
-        // Novas falas quando o jogador volta da Fase 1
+        // Falas quando o jogador volta da Fase 1 (Liberou Fase 2)
         const falasFase2 = [
             "Olha só! Graças à sua empatia na toca, meu cachecol ganhou um tom lindo de amarelo! ",
             "Sinto o calor e a cor voltando de leve para o nosso jardim...",
-            "Mas não podemos parar agora! A Trilha dos Espinhos na Fase 2 acabou de ser liberada.",
+            "Mas não podemos parar agora! A Culinária da Empatia na Fase 2 acabou de ser liberada.",
             "Clique na Fase 2 para investigarmos o que está deixando a floresta com tanto medo!"
         ];
 
-        // Falas aleatórias/bônus caso cliquem no Goonie depois da história sumir
+        // CORREÇÃO: Novas falas adicionadas para quando o jogador volta da Fase 2 (Liberou Fase 3)
+        const falasFase3 = [
+            "Incrível! Você encontrou as palavras certas e ajudou o Chef Giselo na cozinha rústica! ",
+            "O ensopado dele aqueceu os corações e recuperamos mais uma cor para o cachecol!",
+            "Agora a Fase 3 está totalmente aberta. Vamos concluir nossa jornada!"
+        ];
+
         const falasAleatorias = [
             "Se precisar de ajuda, lembre-se de escutar com o coração! ",
             "Que dia lindo para espalhar empatia pelo jardim!",
@@ -83,7 +89,7 @@
             const seta = document.querySelector('.seta-balao');
             
             containerTexto.innerHTML = "";
-            seta.style.display = "none"; 
+            if(seta) seta.style.display = "none"; 
             indiceLetra = 0;
             digitando = true;
 
@@ -94,31 +100,30 @@
                     timerTypewriter = setTimeout(digitar, 25); 
                 } else {
                     digitando = false;
-                    seta.style.display = "block"; 
+                    if(seta) seta.style.display = "block"; 
                 }
             }
             digitar();
         }
 
         function gerenciarCliquesGoonie(event) {
-            event.stopPropagation(); // Impede o clique de gerar o efeito visual de toque no chão
+            event.stopPropagation();
             
             const balaoContainer = document.querySelector('.balao-fala');
             const containerTexto = document.getElementById('balao-texto');
             const seta = document.querySelector('.seta-balao');
             const botaoFase1 = document.getElementById('fase1');
             const botaoFase2 = document.getElementById('fase2');
+            const botaoFase3 = document.getElementById('fase3');
 
-            // 1. Se estiver digitando, pula direto pro texto completo
             if (digitando) {
                 clearTimeout(timerTypewriter);
                 containerTexto.innerHTML = falasAtuais[falaAtual];
-                seta.style.display = "block";
+                if(seta) seta.style.display = "block";
                 digitando = false;
                 return;
             }
 
-            // 2. Se já acabou a história e clicou no Goonie de novo: sorteia fala aleatória curta
             if (dialogoPrincipalConcluido) {
                 if (balaoContainer.style.display === 'none') {
                     balaoContainer.style.display = 'block';
@@ -126,24 +131,23 @@
                 }
                 const fraseSorteada = falasAleatorias[Math.floor(Math.random() * falasAleatorias.length)];
                 containerTexto.innerHTML = fraseSorteada;
-                seta.style.display = "none"; // Sem setinha pois é fala única
+                if(seta) seta.style.display = "none";
                 return;
             }
 
             falaAtual++;
             
-            // 3. Fim do diálogo de história: esconde balão e joga brilho na fase certa
             if (falaAtual >= falasAtuais.length) {
                 dialogoPrincipalConcluido = true;
                 balaoContainer.style.opacity = 0;
                 setTimeout(() => { balaoContainer.style.display = 'none'; }, 300); 
 
-                // Vê qual fase deve brilhar baseado no progresso
-                if (localStorage.getItem('fase1Concluida') === 'true') {
-                    botaoFase2.classList.remove('fase-disponivel');
+                // CORREÇÃO: Destaca a fase correta na finalização do diálogo inicial com base no progresso real
+                if (localStorage.getItem('fase2_concluida') === 'true') {
+                    botaoFase3.classList.add('destaque-atencao');
+                } else if (localStorage.getItem('fase1Concluida') === 'true') {
                     botaoFase2.classList.add('destaque-atencao');
                 } else {
-                    botaoFase1.classList.remove('fase-disponivel');
                     botaoFase1.classList.add('destaque-atencao');
                 }
                 return;
@@ -166,50 +170,62 @@
             digitando = false;
 
             containerTexto.innerHTML = `Hum... A Fase ${numeroFase} ainda está trancada. Precisamos recuperar a empatia na fase anterior primeiro! `;
-            seta.style.display = "none";
+            if(seta) seta.style.display = "none";
         }
 
-        // NOVO: SISTEMA DE DETECÇÃO DE PROGRESSO (LOCALSTORAGE)
+        // CORREÇÃO: SISTEMA ATUALIZADO DE VERIFICAÇÃO DE PROGRESSO SEQUENCIAL
         window.onload = () => {
-            // Verifica se a fase 1 foi concluída
             let progressoFase1 = localStorage.getItem('fase1Concluida'); 
+            let progressoFase2 = localStorage.getItem('fase2_concluida'); // Link direto com a chave gerada na fase2.html
 
-            if(progressoFase1 === 'true') {
-                // Altera para os diálogos da fase 2
-                falasAtuais = falasFase2;
+            const f2 = document.getElementById('fase2');
+            const f3 = document.getElementById('fase3');
 
-                // Desbloqueia visualmente e funcionalmente a Fase 2
-                const f2 = document.getElementById('fase2');
+            if (progressoFase2 === 'true') {
+                // Cenário onde o jogador bateu a fase 2
+                falasAtuais = falasFase3;
+                
+                // Desbloqueia Fase 2 e mantém aberta
                 f2.classList.remove('fase-bloqueada');
                 f2.classList.add('fase-disponivel');
                 f2.setAttribute('onclick', "window.location.href='fase2.html'");
-                const cadeado = f2.querySelector('.cadeado-icone');
-                if(cadeado) cadeado.remove();
+                let cad2 = f2.querySelector('.cadeado-icone');
+                if(cad2) cad2.remove();
 
-                // Tira o destaque animado da fase 1 se houver
+                // Desbloqueia a Fase 3
+                f3.classList.remove('fase-bloqueada');
+                f3.classList.add('fase-disponivel');
+                f3.setAttribute('onclick', "window.location.href='fase3.html'");
+                let cad3 = f3.querySelector('.cadeado-icone');
+                if(cad3) cad3.remove();
+
+                document.getElementById('fase1').classList.remove('fase-disponivel');
+
+            } else if (progressoFase1 === 'true') {
+                // Cenário padrão: Jogador apenas passou da fase 1
+                falasAtuais = falasFase2;
+
+                f2.classList.remove('fase-bloqueada');
+                f2.classList.add('fase-disponivel');
+                f2.setAttribute('onclick', "window.location.href='fase2.html'");
+                let cad2 = f2.querySelector('.cadeado-icone');
+                if(cad2) cad2.remove();
+
                 document.getElementById('fase1').classList.remove('fase-disponivel');
             }
 
-            // Inicia o diálogo correspondente
             iniciarEfeitoJanela();
         };
 
-        // NOVO: CLIQUE MÁGICO NA TELA (RIPPLE EFFECT)
         function criarCliqueMagico(event) {
             const circulo = document.createElement('div');
             circulo.classList.add('onda-clique');
-            
-            // Posiciona exatamente onde o mouse clicou
             circulo.style.left = `${event.clientX - 15}px`;
             circulo.style.top = `${event.clientY - 15}px`;
-            
             document.body.appendChild(circulo);
-            
-            // Remove após a animação acabar
             setTimeout(() => { circulo.remove(); }, 600);
         }
 
-        // Gerador de Brilhos de Fundo continuam os mesmos...
         function gerarBrilhoMapa() {
             const container = document.getElementById('container-efeitos');
             if(!container) return;
@@ -425,7 +441,6 @@ button.fase img { width: 100%; height: 100%; object-fit: contain; }
     100% { transform: scale(1.12); filter: drop-shadow(0 0 30px rgba(241, 196, 15, 1)); }
 }
 
-/* --- NOVO CSS: ESTRELA/ONDA DE TOQUE NA TELA --- */
 .onda-clique {
     position: absolute;
     width: 30px; height: 30px;

@@ -3,14 +3,155 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jardim da Empatia - Jogar</title>
+    <title>As Crônicas de Goonie - Jogar</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Segoe+UI:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* BASE DA TELA INICIAL */
+        body { 
+            margin: 0; padding: 0; 
+            width: 100vw; height: 100vh; 
+            overflow: hidden; 
+            background: #1a120b; 
+            font-family: 'Segoe UI', sans-serif; 
+            user-select: none; 
+        }
+        
+        /* CENÁRIO DE AQUARELA / LÁPIS DE COR */
+        .cenario-fundo { 
+            position: absolute; 
+            width: 100%; height: 100%; 
+            object-fit: cover; 
+            z-index: 1; 
+            filter: brightness(0.65); /* Overlay deixado mais escuro para dar destaque total à interface */
+            transition: filter 1s ease;
+        }
+
+        /* CAMADA DE INTERFACE CENTRALIZADA */
+        .interface-home {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            gap: 25px; 
+        }
+
+        /* CONTAINER E ESTILIZAÇÃO DA LOGO */
+        .logo-jogo {
+            width: 42%; 
+            max-width: 1500px;
+            min-width: 620px;
+            height: auto;
+            /* Adicionada mais sombra (múltiplos níveis de drop-shadow) em volta da logo */
+            filter: drop-shadow(0px 15px 25px rgba(15, 10, 5, 0.33)) 
+                    
+                    drop-shadow(0px 0px 30px rgba(15, 10, 5, 0.4));
+            user-select: none;
+            pointer-events: none;
+        }
+
+        /* BOTÃO JOGAR ESTILIZADO (EFEITO MADEIRA ESCULPIDA LIMPO) */
+        #btn-jogar {
+            position: relative;
+            background: #8b5a2b; 
+            color: #fffdf5; 
+            font-family: 'Cinzel', serif; /* Nova fonte imponente aplicada */
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 4px;
+            padding: 16px 75px;
+            
+            /* Bordas imitando entalhe manual */
+            border: 3px double #543516; 
+            border-radius: 12px;
+            cursor: pointer;
+            text-transform: uppercase;
+            
+            /* Profundidade 3D da madeira e efeito de clique */
+            box-shadow: 0 8px 0px #42250f, /* Espessura da madeira */
+                        0 15px 30px rgba(0, 0, 0, 0.6), /* Sombra forte no cenário */
+                        inset 0 2px 5px rgba(255, 255, 255, 0.15); 
+                        
+            transition: all 0.15s ease-in-out;
+            margin-top: 20px;
+        }
+
+        /* Feedback visual ao passar o mouse (brilhos e efeitos pulsantes removidos) */
+        #btn-jogar:hover {
+            background: #9c6936; 
+            transform: translateY(2px); 
+            box-shadow: 0 6px 0px #42250f, 
+                        0 10px 25px rgba(0, 0, 0, 0.6),
+                        inset 0 2px 5px rgba(255, 255, 255, 0.25);
+        }
+
+        /* Feedback mecânico ao clicar */
+        #btn-jogar:active {
+            transform: translateY(8px); 
+            box-shadow: 0 0px 0px #42250f, 
+                        0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        /* CAMADA DAS PARTICULAS */
+        .particulas {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* FOLHAS AMBIENTAIS CAINDO */
+        .folha {
+            position: absolute;
+            width: 16px; height: 16px;
+            background-color: #9FA57D;
+            border-radius: 0 100% 0 100%;
+            opacity: 0;
+            top: -20px;
+        }
+
+        .f1 { left: 10%; animation: quedaFolhaHome 14s linear infinite; animation-delay: 0s; }
+        .f2 { left: 30%; animation: quedaFolhaHome 18s linear infinite; animation-delay: 4s; width: 12px; height: 12px; }
+        .f3 { left: 55%; animation: quedaFolhaHome 12s linear infinite; animation-delay: 1s; }
+        .f4 { left: 78%; animation: quedaFolhaHome 22s linear infinite; animation-delay: 6s; width: 14px; height: 14px; }
+        .f5 { left: 92%; animation: quedaFolhaHome 15s linear infinite; animation-delay: 2s; }
+
+        @keyframes quedaFolhaHome {
+            0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.35; }
+            90% { opacity: 0.35; }
+            100% { transform: translate3d(80px, 105vh, 0) rotate(540deg); opacity: 0; }
+        }
+
+        /* BRILHOS MÁGICOS */
+        .brilho {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 245, 210, 0.8);
+            filter: blur(1px);
+            box-shadow: 0 0 8px rgba(255, 240, 200, 0.8), 0 0 15px rgba(255, 240, 200, 0.4);
+            animation: quedaBrilhoHome linear forwards;
+            pointer-events: none;
+        }
+
+        @keyframes quedaBrilhoHome {
+            0% { transform: translateY(-20px) translateX(0) scale(0.4); opacity: 0; }
+            15% { opacity: 0.7; }
+            85% { opacity: 0.4; }
+            100% { transform: translateY(105vh) translateX(40px) scale(1.2); opacity: 0; }
+        }
+    </style>
 </head>
 <body>
-    <div class="luz"></div>
+
+    <img src="img/background1.png" class="cenario-fundo" alt="Cenário de aquarela">
 
     <div class="particulas" id="container-particulas">
         <div class="folha f1"></div>
@@ -20,14 +161,15 @@
         <div class="folha f5"></div>
     </div>
 
-    <img src="img/background1.png" id="background1" alt="Cenário de aquarela">
-
     <div class="interface-home">
-        <button id="btn-jogar" onclick="window.location.href='inicio.html'">Jogar</button>
+        <img src="img/logo.png" class="logo-jogo" alt="As Crônicas de Goonie: O Caminho da Empatia">
+        
+        <button id="btn-jogar" onclick="window.location.href='inicio.html'">
+            Jogar
+        </button>
     </div>
 
     <script>
-        // Sistema automático para gerar pequenos brilhos que flutuam no fundo do menu
         function gerarBrilhoMenu() {
             const container = document.getElementById('container-particulas');
             if(!container) return;
@@ -35,128 +177,21 @@
             const brilho = document.createElement('div');
             brilho.classList.add('brilho');
 
-            // Posição horizontal aleatória e começa abaixo da tela
             brilho.style.left = Math.random() * 100 + 'vw';
-            brilho.style.top = '105vh';
+            brilho.style.top = '-20px';
 
-            // Tamanhos variados para dar profundidade
-            const tamanho = Math.random() * 6 + 4; // 4px a 10px
+            const tamanho = Math.random() * 5 + 3; 
             brilho.style.width = `${tamanho}px`;
             brilho.style.height = `${tamanho}px`;
 
-            // Tempo de subida e atraso aleatórios
-            brilho.style.animationDuration = Math.random() * 4 + 4 + 's'; // 4s a 8s
+            brilho.style.animationDuration = Math.random() * 5 + 5 + 's'; 
 
             container.appendChild(brilho);
 
-            // Remove o brilho após terminar a animação de subida
-            setTimeout(() => {
-                brilho.remove();
-            }, 8000);
+            setTimeout(() => { brilho.remove(); }, 10000);
         }
 
-        // Cria um brilho novo a cada 400 milissegundos
-        setInterval(gerarBrilhoMenu, 400);
+        setInterval(gerarBrilhoMenu, 500);
     </script>
 </body>
-<style>
-    /* ==========================================================================
-   ANIMAÇÕES EXCLUSIVAS PARA A TELA JOGAR.HTML (Adicionar ao final do CSS)
-   ========================================================================== */
-
-/* Ajuste na Camada das Partículas para cobrir a tela inteira da Home */
-.particulas {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    z-index: 2; /* Fica acima do background, mas atrás do texto/botão */
-    pointer-events: none;
-}
-
-/* 1. SISTEMA DE FOLHAS AMBIENTAIS */
-.folha {
-    position: absolute;
-    width: 16px;
-    height: 16px;
-    background-color: #9FA57D; /* Usa a cor var(--nature) do seu projeto */
-    border-radius: 0 100% 0 100%;
-    opacity: 0.35;
-    top: -20px;
-}
-
-/* Variação de posições e tempos para as folhas parecerem naturais */
-.f1 { left: 10%; animation: quedaFolhaHome 14s linear infinite; animation-delay: 0s; }
-.f2 { left: 30%; animation: quedaFolhaHome 18s linear infinite; animation-delay: 4s; width: 12px; height: 12px; opacity: 0.2; }
-.f3 { left: 55%; animation: quedaFolhaHome 12s linear infinite; animation-delay: 1s; }
-.f4 { left: 78%; animation: quedaFolhaHome 22s linear infinite; animation-delay: 6s; width: 14px; height: 14px; }
-.f5 { left: 92%; animation: quedaFolhaHome 15s linear infinite; animation-delay: 2s; opacity: 0.25; }
-
-@keyframes quedaFolhaHome {
-    0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
-    10% { opacity: 0.35; }
-    90% { opacity: 0.35; }
-    100% { transform: translate3d(100px, 105vh, 0) rotate(720deg); opacity: 0; }
-}
-
-/* 2. SISTEMA DE BRILHOS FLUTUANTES (UPGRADE) */
-.brilho {
-    position: absolute;
-    border-radius: 50%;
-    background: rgba(255, 245, 210, 0.8);
-    filter: blur(1px);
-    box-shadow: 0 0 8px rgba(255, 240, 200, 0.8), 0 0 15px rgba(255, 240, 200, 0.4);
-    animation: flutuarBrilhoHome linear forwards;
-    pointer-events: none;
-}
-
-@keyframes flutuarBrilhoHome {
-    0% {
-        transform: translateY(0) translateX(0) scale(0.4);
-        opacity: 0;
-    }
-    15% {
-        opacity: 0.7;
-    }
-    90% {
-        opacity: 0.4;
-    }
-    100% {
-        /* Sobe balançando suavemente para a direita */
-        transform: translateY(-110vh) translateX(50px) scale(1.2);
-        opacity: 0;
-    }
-}
-
-/* 3. BRILHO PULSANTE NO BOTÃO JOGAR */
-#btn-jogar {
-    animation: pulsoBotaoMágico 2.5s ease-in-out infinite;
-}
-
-@keyframes pulsoBotaoMágico {
-    0% {
-        box-shadow: 0 6px 0px #545c34, 
-                    0 10px 20px rgba(0, 0, 0, 0.15),
-                    0 0 0px rgba(159, 165, 125, 0);
-    }
-    50% {
-        /* No meio da animação, expande uma aura brilhante suave ao redor */
-        box-shadow: 0 6px 0px #545c34, 
-                    0 10px 25px rgba(0, 0, 0, 0.2),
-                    0 0 25px 8px rgba(219, 162, 143, 0.5); /* Usa a cor var(--accent) para aquecer o brilho */
-    }
-    100% {
-        box-shadow: 0 6px 0px #545c34, 
-                    0 10px 20px rgba(0, 0, 0, 0.15),
-                    0 0 0px rgba(159, 165, 125, 0);
-    }
-}
-
-/* Garante que se o mouse estiver em cima ou clicando, o pulso automático seja balanceado */
-#btn-jogar:hover {
-    animation-play-state: paused; /* Pausa o pulso automático para focar no feedback do hover */
-    box-shadow: 0 4px 0px #424929, 
-                0 8px 15px rgba(0, 0, 0, 0.15),
-                0 0 20px 5px rgba(219, 162, 143, 0.6);
-}
-</style>
 </html>
