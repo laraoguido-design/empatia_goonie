@@ -168,11 +168,13 @@
                     document.getElementById('titulo-conceito').innerText = " Fase Concluída!";
                     document.getElementById('texto-conceito').innerText = "Você provou que tem olhos atentos e sensíveis para a empatia.";
                     botao.innerText = "Voltar para o Mapa";
-                    botao.onclick = () => window.location.href = 'index.html';
+                    botao.onclick = () => window.location.href = 'inicio.html';
                     document.getElementById('painel-conceito').style.display = 'block';
                 }, 1000);
             }
         }
+        // Executar isso ao vencer a fase 1
+localStorage.setItem('fase1Concluida', 'true');
     </script>
 
 </body>

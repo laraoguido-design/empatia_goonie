@@ -6,7 +6,8 @@
     <link rel="stylesheet" href="css/style.css">
     <title>Início - Trilha da Empatia</title>
 </head>
-<body class="fade-in-ambiente"> 
+<body class="fade-in-ambiente" onclick="criarCliqueMagico(event)"> 
+    
     <div class="folhas-container" id="container-efeitos">
         <div class="folha f1"></div>
         <div class="folha f2"></div>
@@ -19,7 +20,7 @@
     <div class="trilha-mapa">
         <div class="faixa-cinematica"></div>
 
-        <div class="goonie-container" onclick="avancarFalaGoonie()">
+        <div class="goonie-container" onclick="gerenciarCliquesGoonie(event)">
             <div class="balao-fala">
                 <span id="balao-texto"></span>
                 <span class="seta-balao">▼</span>
@@ -45,7 +46,8 @@
     </div>
 
     <script>
-        const falasGoonie = [
+        // Falas do Começo do Jogo (Fase 1)
+        const falasIntroducao = [
             "Ei... psiu! Aqui embaixo! Que bom que você apareceu. Meu nome é Goonie! ",
             "Está vendo este meu cachecol? Ele costumava ser cheio de cores quentes...",
             "Cada cor era um sentimento que eu acolhia dos meus amigos da floresta. Mas todo mundo parou de se ouvir e tudo ficou frio. ",
@@ -53,10 +55,28 @@
             "Vamos começar pela Fase 1? Clique nela para iniciarmos nossa colheita de sabedoria! "
         ];
 
+        // Novas falas quando o jogador volta da Fase 1
+        const falasFase2 = [
+            "Olha só! Graças à sua empatia na toca, meu cachecol ganhou um tom lindo de amarelo! ",
+            "Sinto o calor e a cor voltando de leve para o nosso jardim...",
+            "Mas não podemos parar agora! A Trilha dos Espinhos na Fase 2 acabou de ser liberada.",
+            "Clique na Fase 2 para investigarmos o que está deixando a floresta com tanto medo!"
+        ];
+
+        // Falas aleatórias/bônus caso cliquem no Goonie depois da história sumir
+        const falasAleatorias = [
+            "Se precisar de ajuda, lembre-se de escutar com o coração! ",
+            "Que dia lindo para espalhar empatia pelo jardim!",
+            "A noz mágica está brilhando hoje, reparou?",
+            "Estou muito orgulhoso de ter você na nossa equipe!"
+        ];
+
+        let falasAtuais = falasIntroducao; 
         let falaAtual = 0;
         let indiceLetra = 0;
         let timerTypewriter;
         let digitando = false;
+        let dialogoPrincipalConcluido = false;
 
         function iniciarEfeitoJanela() {
             const containerTexto = document.getElementById('balao-texto');
@@ -68,8 +88,8 @@
             digitando = true;
 
             function digitar() {
-                if (indiceLetra < falasGoonie[falaAtual].length) {
-                    containerTexto.innerHTML += falasGoonie[falaAtual].charAt(indiceLetra);
+                if (indiceLetra < falasAtuais[falaAtual].length) {
+                    containerTexto.innerHTML += falasAtuais[falaAtual].charAt(indiceLetra);
                     indiceLetra++;
                     timerTypewriter = setTimeout(digitar, 25); 
                 } else {
@@ -80,31 +100,52 @@
             digitar();
         }
 
-        function avancarFalaGoonie() {
+        function gerenciarCliquesGoonie(event) {
+            event.stopPropagation(); // Impede o clique de gerar o efeito visual de toque no chão
+            
             const balaoContainer = document.querySelector('.balao-fala');
             const containerTexto = document.getElementById('balao-texto');
             const seta = document.querySelector('.seta-balao');
             const botaoFase1 = document.getElementById('fase1');
+            const botaoFase2 = document.getElementById('fase2');
 
+            // 1. Se estiver digitando, pula direto pro texto completo
             if (digitando) {
                 clearTimeout(timerTypewriter);
-                containerTexto.innerHTML = falasGoonie[falaAtual];
+                containerTexto.innerHTML = falasAtuais[falaAtual];
                 seta.style.display = "block";
                 digitando = false;
                 return;
             }
 
+            // 2. Se já acabou a história e clicou no Goonie de novo: sorteia fala aleatória curta
+            if (dialogoPrincipalConcluido) {
+                if (balaoContainer.style.display === 'none') {
+                    balaoContainer.style.display = 'block';
+                    setTimeout(() => { balaoContainer.style.opacity = 1; }, 10);
+                }
+                const fraseSorteada = falasAleatorias[Math.floor(Math.random() * falasAleatorias.length)];
+                containerTexto.innerHTML = fraseSorteada;
+                seta.style.display = "none"; // Sem setinha pois é fala única
+                return;
+            }
+
             falaAtual++;
             
-            // AJUSTE: Quando terminam as falas, esconde o balão e destaca a Fase 1
-            if (falaAtual >= falasGoonie.length) {
+            // 3. Fim do diálogo de história: esconde balão e joga brilho na fase certa
+            if (falaAtual >= falasAtuais.length) {
+                dialogoPrincipalConcluido = true;
                 balaoContainer.style.opacity = 0;
-                setTimeout(() => {
-                    balaoContainer.style.display = 'none';
-                }, 300); 
+                setTimeout(() => { balaoContainer.style.display = 'none'; }, 300); 
 
-                botaoFase1.classList.remove('fase-disponivel');
-                botaoFase1.classList.add('destaque-atencao');
+                // Vê qual fase deve brilhar baseado no progresso
+                if (localStorage.getItem('fase1Concluida') === 'true') {
+                    botaoFase2.classList.remove('fase-disponivel');
+                    botaoFase2.classList.add('destaque-atencao');
+                } else {
+                    botaoFase1.classList.remove('fase-disponivel');
+                    botaoFase1.classList.add('destaque-atencao');
+                }
                 return;
             }
             
@@ -116,7 +157,6 @@
             const seta = document.querySelector('.seta-balao');
             const balaoContainer = document.querySelector('.balao-fala');
             
-            // Se o balão sumiu porque terminou o diálogo inicial, faz ele reaparecer para o aviso
             if (balaoContainer.style.display === 'none') {
                 balaoContainer.style.display = 'block';
                 setTimeout(() => { balaoContainer.style.opacity = 1; }, 10);
@@ -125,47 +165,64 @@
             if(digitando) clearTimeout(timerTypewriter);
             digitando = false;
 
-            containerTexto.innerHTML = `Hum... A Fase ${numeroFase} ainda está trancada. Precisamos recuperar a empatia na fase anterior primeiro! 🌟`;
-            seta.style.display = "block";
+            containerTexto.innerHTML = `Hum... A Fase ${numeroFase} ainda está trancada. Precisamos recuperar a empatia na fase anterior primeiro! `;
+            seta.style.display = "none";
         }
 
+        // NOVO: SISTEMA DE DETECÇÃO DE PROGRESSO (LOCALSTORAGE)
         window.onload = () => {
-            iniciarEfeitoJanela();
-            
-            let fase1Concluida = false; 
-            if(fase1Concluida) {
+            // Verifica se a fase 1 foi concluída
+            let progressoFase1 = localStorage.getItem('fase1Concluida'); 
+
+            if(progressoFase1 === 'true') {
+                // Altera para os diálogos da fase 2
+                falasAtuais = falasFase2;
+
+                // Desbloqueia visualmente e funcionalmente a Fase 2
                 const f2 = document.getElementById('fase2');
                 f2.classList.remove('fase-bloqueada');
                 f2.classList.add('fase-disponivel');
                 f2.setAttribute('onclick', "window.location.href='fase2.html'");
                 const cadeado = f2.querySelector('.cadeado-icone');
                 if(cadeado) cadeado.remove();
+
+                // Tira o destaque animado da fase 1 se houver
+                document.getElementById('fase1').classList.remove('fase-disponivel');
             }
+
+            // Inicia o diálogo correspondente
+            iniciarEfeitoJanela();
         };
 
+        // NOVO: CLIQUE MÁGICO NA TELA (RIPPLE EFFECT)
+        function criarCliqueMagico(event) {
+            const circulo = document.createElement('div');
+            circulo.classList.add('onda-clique');
+            
+            // Posiciona exatamente onde o mouse clicou
+            circulo.style.left = `${event.clientX - 15}px`;
+            circulo.style.top = `${event.clientY - 15}px`;
+            
+            document.body.appendChild(circulo);
+            
+            // Remove após a animação acabar
+            setTimeout(() => { circulo.remove(); }, 600);
+        }
+
+        // Gerador de Brilhos de Fundo continuam os mesmos...
         function gerarBrilhoMapa() {
             const container = document.getElementById('container-efeitos');
             if(!container) return;
-
             const brilho = document.createElement('div');
             brilho.classList.add('brilho-mapa');
-
             brilho.style.left = Math.random() * 100 + 'vw';
             brilho.style.top = '105vh';
-
             const tamanho = Math.random() * 5 + 3; 
-            brilho.style.width = `${tamanho}px`;
-            brilho.style.height = `${tamanho}px`;
-
+            brilho.style.width = `${tamanho}px`; brilho.style.height = `${tamanho}px`;
             brilho.style.animationDuration = Math.random() * 5 + 5 + 's'; 
-
             container.appendChild(brilho);
-
-            setTimeout(() => { 
-                brilho.remove(); 
-            }, 10000);
+            setTimeout(() => { brilho.remove(); }, 10000);
         }
-
         setInterval(gerarBrilhoMapa, 600);
     </script>
 </body>
@@ -175,14 +232,12 @@
    1. CONFIGURAÇÃO DO CENÁRIO & FADE-IN
    ==================================== */
 body {
-    margin: 0;
-    padding: 0;
-    width: 100vw;
-    height: 100vh;
-    overflow: hidden;
-    position: relative;
+    margin: 0; padding: 0;
+    width: 100vw; height: 100vh;
+    overflow: hidden; position: relative;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background-color: #120d0a; 
+    user-select: none;
 }
 
 .fade-in-ambiente {
@@ -195,21 +250,14 @@ body {
 }
 
 body > img {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    z-index: 1;
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
+    object-fit: cover; z-index: 1;
 }
 
 .trilha-mapa {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
     z-index: 2;
     background-color: rgba(0, 0, 0, 0.1); 
 }
@@ -219,20 +267,14 @@ body > img {
    ==================================== */
 button.fase {
     position: absolute; 
-    width: 220px;       
-    height: 220px;
-    background: none;   
-    border: none;       
-    cursor: pointer;
-    padding: 0;
-    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.4s ease, opacity 0.4s ease;
+    width: 220px; height: 220px;
+    background: none; border: none;       
+    cursor: pointer; padding: 0;
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.4s ease;
+    z-index: 5;
 }
 
-button.fase img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
+button.fase img { width: 100%; height: 100%; object-fit: contain; }
 
 .fase-disponivel:hover {
     transform: scale(1.12);
@@ -250,13 +292,9 @@ button.fase img {
 }
 
 .cadeado-icone {
-    position: absolute;
-    top: 35%;
-    left: 40%;
-    font-size: 2.2rem;
-    background: rgba(0,0,0,0.4);
-    padding: 8px 12px;
-    border-radius: 50%;
+    position: absolute; top: 35%; left: 40%;
+    font-size: 2.2rem; background: rgba(0,0,0,0.4);
+    padding: 8px 12px; border-radius: 50%;
     box-shadow: 0 4px 10px rgba(0,0,0,0.3);
     pointer-events: none;
 }
@@ -269,81 +307,47 @@ button.fase img {
    3. O MASCOTE GOONIE
    ==================================== */
 .goonie-container {
-    position: absolute; 
-    left: 4%;         
-    bottom: -10%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    cursor: pointer;
+    position: absolute; left: 4%; bottom: -10%;
+    display: flex; flex-direction: column;
+    align-items: center; cursor: pointer;
     z-index: 10;
 }
 
-.goonie {
-    width: 500px; 
-    transition: transform 0.3s ease;
-}
-
-.goonie img {
-    width: 100%;
-    height: auto;
-    display: block;
-}
-
-.goonie-container:hover .goonie {
-    transform: scale(1.03) translateY(-5px);
-}
+.goonie { width: 500px; transition: transform 0.3s ease; }
+.goonie img { width: 100%; height: auto; display: block; }
+.goonie-container:hover .goonie { transform: scale(1.03) translateY(-5px); }
 
 /* ====================================
    4. BALÃO DE FALA INTERATIVO
    ==================================== */
 .balao-fala {
     position: relative;
-    background: #fcf9f2; 
-    border: 2px solid #8b5e34;
-    color: #5a3d21;
-    padding: 16px 22px;
-    border-radius: 20px;
-    font-size: 1rem;
-    font-weight: 600;
-    min-height: 85px; 
-    width: 290px;
+    background: #fcf9f2; border: 2px solid #8b5e34; color: #5a3d21;
+    padding: 16px 22px; border-radius: 20px;
+    font-size: 1rem; font-weight: 600;
+    min-height: 85px; width: 290px;
     box-shadow: 0 10px 20px rgba(0,0,0,0.2);
-    margin-bottom: 15px;
-    line-height: 1.45;
-    user-select: none;
-    transition: opacity 0.3s ease; /* Transição adicionada */
+    margin-bottom: 15px; line-height: 1.45;
+    transition: opacity 0.3s ease; 
 }
 
 .balao-fala::after {
-    content: '';
-    position: absolute;
-    bottom: -12px; left: 50%;
+    content: ''; position: absolute; bottom: -12px; left: 50%;
     transform: translateX(-50%);
-    border-width: 12px 12px 0;
-    border-style: solid;
+    border-width: 12px 12px 0; border-style: solid;
     border-color: #fcf9f2 transparent;
-    display: block;
 }
 
 .balao-fala::before {
-    content: '';
-    position: absolute;
-    bottom: -15px; left: 50%;
+    content: ''; position: absolute; bottom: -15px; left: 50%;
     transform: translateX(-50%);
-    border-width: 13px 13px 0;
-    border-style: solid;
-    border-color: #8b5e34 transparent;
-    display: block;
-    z-index: -1;
+    border-width: 13px 13px 0; border-style: solid;
+    border-color: #8b5e34 transparent; z-index: -1;
 }
 
 .seta-balao {
-    display: none; 
-    font-size: 0.75rem;
-    color: #c26d4a;
-    text-align: center;
-    margin-top: 8px;
+    display: none; font-size: 0.75rem; color: #c26d4a;
+    text-align: center; margin-top: 8px;
     animation: bounce 0.8s infinite alternate;
 }
 
@@ -353,36 +357,28 @@ button.fase img {
 }
 
 .faixa-cinematica {
-    position: absolute;
-    bottom: 0; left: 0;
+    position: absolute; bottom: 0; left: 0;
     width: 100%; height: 38vh; 
     background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.4) 65%, rgba(0,0,0,0) 100%);
-    z-index: 2; 
-    pointer-events: none; 
+    z-index: 2; pointer-events: none; 
 }
 
 /* ====================================
-   5. CAMADA DE FOLHAS & BRILHOS
+   5. CAMADA DE FOLHAS, BRILHOS & ONDA DE CLIQUE
    ==================================== */
 .folhas-container {
-    position: absolute;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    z-index: 3; 
-    pointer-events: none;
-    overflow: hidden;
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%; z-index: 3; 
+    pointer-events: none; overflow: hidden;
 }
 
 .folha {
-    position: absolute;
-    width: 16px; height: 16px;
-    background-color: #9FA57D; 
-    border-radius: 0 100% 0 100%;
-    opacity: 0.25;
-    top: -20px;
+    position: absolute; width: 16px; height: 16px;
+    background-color: #9FA57D; border-radius: 0 100% 0 100%;
+    opacity: 0.25; top: -20px;
 }
 
-.f1 { left: 15%; animation: quedaFolhaMapa 15s linear infinite; animation-delay: 0s; }
+.f1 { left: 15%; animation: quedaFolhaMapa 15s linear infinite; }
 .f2 { left: 40%; animation: quedaFolhaMapa 18s linear infinite; animation-delay: 3s; width: 11px; height: 11px; }
 .f3 { left: 60%; animation: quedaFolhaMapa 13s linear infinite; animation-delay: 1s; }
 .f4 { left: 80%; animation: quedaFolhaMapa 20s linear infinite; animation-delay: 5s; width: 14px; height: 14px; }
@@ -402,44 +398,48 @@ button.fase img {
 
 @keyframes pulsoFaseLiberada {
     0% { filter: drop-shadow(0 0 0px rgba(241, 196, 15, 0)); }
-    50% { filter: drop-shadow(0 0 15px rgba(241, 196, 15, 0.8)) drop-shadow(0 5px 10px rgba(0,0,0,0.15)); }
+    50% { filter: drop-shadow(0 0 15px rgba(241, 196, 15, 0.8)); }
     100% { filter: drop-shadow(0 0 0px rgba(241, 196, 15, 0)); }
 }
 
-/* --- ESTILOS DOS NOVOS BRILHOS MÁGICOS --- */
 .brilho-mapa {
-    position: absolute;
-    border-radius: 50%;
-    background: rgba(255, 245, 210, 0.5); 
-    filter: blur(1px); 
-    box-shadow: 0 0 6px rgba(255, 240, 200, 0.7), 0 0 12px rgba(255, 240, 200, 0.3); 
-    animation: flutuarBrilhoMapa linear forwards;
-    pointer-events: none;
+    position: absolute; border-radius: 50%;
+    background: rgba(255, 245, 210, 0.5); filter: blur(1px); 
+    box-shadow: 0 0 6px rgba(255, 240, 200, 0.7); 
+    animation: flutuarBrilhoMapa linear forwards; pointer-events: none;
 }
 
 @keyframes flutuarBrilhoMapa {
-    0% { transform: translateY(0) translateX(0) scale(0.5); opacity: 0; }
+    0% { transform: translateY(0) scale(0.5); opacity: 0; }
     15% { opacity: 0.6; }
-    85% { opacity: 0.4; }
     100% { transform: translateY(-110vh) translateX(40px) scale(1.1); opacity: 0; }
 }
 
-/* --- BRILHO INTENSO APÓS FALA DO GOONIE --- */
 .destaque-atencao {
     animation: flashAtencaoFase 1.2s ease-in-out infinite alternate !important;
-    z-index: 15; 
-    border-radius: 50%;
+    z-index: 15; border-radius: 50%;
 }
 
 @keyframes flashAtencaoFase {
-    0% {
-        transform: scale(1);
-        filter: drop-shadow(0 0 2px rgba(241, 196, 15, 0.2));
-    }
-    100% {
-        transform: scale(1.12);
-        filter: drop-shadow(0 0 30px rgba(241, 196, 15, 1)) drop-shadow(0 10px 20px rgba(0, 0, 0, 0.4));
-    }
+    0% { transform: scale(1); filter: drop-shadow(0 0 2px rgba(241, 196, 15, 0.2)); }
+    100% { transform: scale(1.12); filter: drop-shadow(0 0 30px rgba(241, 196, 15, 1)); }
+}
+
+/* --- NOVO CSS: ESTRELA/ONDA DE TOQUE NA TELA --- */
+.onda-clique {
+    position: absolute;
+    width: 30px; height: 30px;
+    border: 2px solid rgba(241, 196, 15, 0.8);
+    background: rgba(241, 196, 15, 0.2);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 999;
+    animation: expandirOnda 0.6s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+}
+
+@keyframes expandirOnda {
+    0% { transform: scale(0.3); opacity: 1; }
+    100% { transform: scale(2); opacity: 0; filter: blur(1px); }
 }
 </style>
 </html>

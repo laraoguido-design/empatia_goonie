@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fase 2 - A Cozinha do Giselo</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #000;
+            user-select: none;
+        }
+
+        /* Cenário de Fundo */
+        .cenario-fundo {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+            animation: calorAmbiente 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes calorAmbiente {
+            0% { filter: brightness(0.85) contrast(1); }
+            100% { filter: brightness(1) contrast(1.03); }
+        }
+
+        /* ====================================
+           SISTEMA DE NÉVOA E FUMAÇA DINÂMICA
+           ==================================== */
+        .camada-nevoa {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 200%;
+            height: 100%;
+            opacity: 0.35;
+            background: radial-gradient(circle at 50% 70%, rgba(120, 120, 120, 0.6), transparent 50%);
+            z-index: 3;
+            pointer-events: none;
+            mix-blend-mode: screen;
+            animation: moverNevoa 20s linear infinite;
+            transition: background 1.5s ease, opacity 1s ease;
+        }
+
+        @keyframes moverNevoa {
+            0% { transform: translateX(0) scale(1); }
+            50% { transform: translateX(-25%) scale(1.1); }
+            100% { transform: translateX(0) scale(1); }
+        }
+
+        /* CONTAINER PARA AS PARTICULAS FLUTUANTES */
+        #container-particulas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .particula {
+            position: absolute;
+            bottom: -10px;
+            background: rgba(200, 200, 200, 0.4);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: subirParticula linear infinite;
+        }
+
+        @keyframes subirParticula {
+            0% { transform: translateY(0) translateX(0); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(-80vh) translateX(50px); opacity: 0; }
+        }
+
+        .interface-cozinha {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+        }
+
+        /* FAIXAS CINEMATOGRÁFICAS */
+        .faixa-cinema {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 8vh;
+            background: #000;
+            z-index: 20;
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+        }
+        .faixa-topo { top: 0; }
+        .faixa-baixo { bottom: 0; }
+
+        /* BALÃO DE DIÁLOGO */
+        .balao-dialogo {
+            position: absolute;
+            top: 10%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 55%;
+            max-width: 650px;
+            background: rgba(255, 255, 255, 0.96);
+            border: 3px solid #8b5a2b;
+            border-radius: 15px;
+            padding: 15px 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+            z-index: 10;
+            text-align: center;
+        }
+
+        .nome-falante {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #8b5a2b;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .texto-dialogo {
+            font-size: 1.1rem;
+            color: #332211;
+            line-height: 1.4;
+            margin: 0 0 10px 0;
+        }
+
+        .btn-proximo {
+            background: #8b5a2b;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 5px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-proximo:hover { background: #6f441f; }
+
+        /* SPRITES GIGANTES REFORMADOS */
+        .giselo-container {
+            position: absolute;
+            left: -15%; 
+            bottom: -20%; 
+            width: 1020px; 
+            z-index: 5;
+            display: none; 
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .giselo-container.visivel {
+            display: block;
+            opacity: 1;
+        }
+
+        .giselo-container img { width: 100%; height: auto; }
+
+        .goonie-container {
+            position: absolute;
+            right: -18%; 
+            bottom: -20%; 
+            width: 900px; 
+            z-index: 4; 
+            display: block; 
+        }
+
+        .goonie-container img { width: 100%; height: auto; }
+
+        /* BANCADA E BOTÕES DE FRASCOS */
+        .frasco-botao {
+            position: absolute;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            z-index: 6;
+            transition: transform 0.2s ease;
+        }
+
+        .frasco-botao:hover:not(:disabled) { transform: scale(1.1); }
+        .frasco-botao:disabled { cursor: default; filter: grayscale(0.5) opacity(0.5); }
+
+        #frasco-lotus { left: 42%; bottom: 12%; width: 95px; }
+        #frasco-espinho { left: 51%; bottom: 8%; width: 100px; }
+        #frasco-estrela { left: 61%; bottom: 13%; width: 95px; }
+
+        .frasco-botao div { height: 130px; width: 100%; }
+
+        .tag-ingrediente {
+            background: rgba(40, 30, 20, 0.9);
+            color: #fffdf5;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            display: block;
+            margin-top: 5px;
+            border: 1px solid #a07855;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="faixa-cinema faixa-topo"></div>
+    <div class="faixa-cinema faixa-baixo"></div>
+
+    <img src="img/fase2_background.png" class="cenario-fundo" alt="Cozinha do Giselo">
+    
+    <div class="camada-nevoa" id="nevoa-efeito"></div>
+    <div id="container-particulas"></div>
+
+    <div class="interface-cozinha">
+        
+        <div class="balao-dialogo" id="balao">
+            <div class="nome-falante" id="nome-falante">Narrador</div>
+            <p class="texto-dialogo" id="texto-narracao">
+                O ar na cozinha do Chef Giselo está pesado e congelante. Uma fumaça acinzentada e gélida escapa do caldeirão central... Há um claro desequilíbrio energético aqui.
+            </p>
+            <div id="botoes-comando">
+                <button class="btn-proximo" onclick="permitirInvestigacao()">Analisar Bancada de Preparo</button>
+            </div>
+        </div>
+
+        <div class="goonie-container" id="goonie-box">
+            <img src="img/goonie1.png" alt="Goonie">
+        </div>
+
+        <div class="giselo-container" id="giselo-box">
+            <img src="img/giselo_raivoso.png" id="giselo-img" alt="Giselo">
+        </div>
+
+        <button class="frasco-botao" id="frasco-lotus" onclick="adicionarIngrediente('lotus')" disabled>
+            <div></div>
+            <span class="tag-ingrediente">Lótus Lunar</span>
+        </button>
+        <button class="frasco-botao" id="frasco-espinho" onclick="adicionarIngrediente('espinho')" disabled>
+            <div></div>
+            <span class="tag-ingrediente">Espinho Seco</span>
+        </button>
+        <button class="frasco-botao" id="frasco-estrela" onclick="adicionarIngrediente('estrela')" disabled>
+            <div></div>
+            <span class="tag-ingrediente">Pó de Estrela</span>
+        </button>
+
+    </div>
+
+    <script>
+        let etapaCozinha = "intro"; 
+
+        // CRIAÇÃO DINÂMICA DE PARTÍCULAS EM TEMPO REAL
+        function gerarParticulas(cor, total) {
+            const container = document.getElementById('container-particulas');
+            container.innerHTML = ""; // Limpa anteriores se necessário
+            
+            for (let i = 0; i < total; i++) {
+                let particula = document.createElement('div');
+                particula.className = 'particula';
+                
+                // Distribui as fagulhas no centro da tela (região do caldeirão)
+                let posicaoX = 35 + Math.random() * 30; 
+                let tamanho = 3 + Math.random() * 6;
+                let duracao = 2 + Math.random() * 4;
+                let atraso = Math.random() * 3;
+
+                particula.style.left = `${posicaoX}%`;
+                particula.style.width = `${tamanho}px`;
+                particula.style.height = `${tamanho}px`;
+                particula.style.background = cor;
+                particula.style.animationDuration = `${duracao}s`;
+                particula.style.animationDelay = `${atraso}s`;
+
+                container.appendChild(particula);
+            }
+        }
+
+        // Inicia com partículas cinzas normais da fumaça ruim
+        gerarParticulas("rgba(180, 180, 180, 0.4)", 25);
+
+        function permitirInvestigacao() {
+            definirFalante("Goonie");
+            document.getElementById('texto-narracao').innerText = "Que frio! O fogo do caldeirão está quase sumindo. Precisamos usar as essências na mesa para aquecer o preparo. Olhe os sinais do lugar: a cama dele está desfeita e o clima está gelado. Qual dessas ervas traz o calor e o conforto que alguém exausto precisa?";
+            document.getElementById('botoes-comando').style.display = 'none';
+            
+            liberarFrascos();
+            etapaCozinha = "precisa_lotus";
+        }
+
+        function adicionarIngrediente(tipo) {
+            if (etapaCozinha === "precisa_lotus") {
+                if (tipo === "lotus") {
+                    bloquearFrascos();
+                    
+                    // Modifica a névoa para tons quentes de laranja/conforto
+                    const nevoa = document.getElementById('nevoa-efeito');
+                    nevoa.style.background = "radial-gradient(circle at 50% 70%, rgba(230, 100, 30, 0.5), transparent 55%)";
+                    // Muda partículas para fagulhas de fogo aceso
+                    gerarParticulas("rgba(243, 156, 18, 0.7)", 40);
+
+                    document.getElementById('giselo-box').classList.add('visivel');
+                    definirFalante("Chef Giselo");
+                    document.getElementById('texto-narracao').innerText = "(COACHA!) PEGUI VOCÊS NO PULO! O que pensam que estão jogando no meu caldeirão?! ...Ei, esperem. Essa infusão de Lótus Lunar... ela dissipou o gelo. Passei a noite inteira tremendo na beira do rio colhendo ervas, minha cama está um caos e eu mal consigo parar em pé... Esse calor acalmou meu peito.";
+                    
+                    exibirBotaoAvanco("Avaliar a consistência do ensopado", "prepararEtapa2()");
+                } else {
+                    alert("A fumaça do caldeirão subiu áspera e sufocante! Ervas secas ou pontiagudas só irritam e esfriam ainda mais um ambiente exausto. Procure algo que traga calor e acolhimento.");
+                }
+            }
+            
+            else if (etapaCozinha === "precisa_estrela") {
+                if (tipo === "estrela") {
+                    bloquearFrascos();
+                    
+                    // Altera a névoa para um brilho mágico azul/dourado estelar
+                    const nevoa = document.getElementById('nevoa-efeito');
+                    nevoa.style.background = "radial-gradient(circle at 50% 70%, rgba(52, 152, 219, 0.4), transparent 60%)";
+                    // Partículas viram poeira estelar brilhante azul e amarela
+                    gerarParticulas("rgba(241, 196, 15, 0.8)", 50);
+
+                    document.getElementById('giselo-img').src = "img/giselo_calmo.png";
+                    definirFalante("Chef Giselo");
+                    document.getElementById('texto-narracao').innerText = "O Pó de Estrela... Veja como o caldeirão brilha! Olhando para aquelas canecas vazias na prateleira, lembrei de quando a cozinha vivia cheia de risadas. Pensei que o Goonie estivesse com pena de mijm ontem, mas vejo que vocês vieram ajudar. O ensopado está purificado, e eu acho que não estou tão sozinho afinal.";
+                    
+                    exibirBotaoAvanco("Coletar Essência da Empatia", "finalizarJogo()");
+                } else {
+                    alert("O caldeirão borbulhou uma lama escura e opaca. Ingredientes comuns não vão devolver a luz e as memórias alegres que essas canecas vazias representam. Busque algo que ilumine.");
+                }
+            }
+        }
+
+        function prepararEtapa2() {
+            ocultarBotaoAvanco();
+            document.getElementById('giselo-img').src = "img/giselo_vulnerable.png";
+            definirFalante("Goonie");
+            document.getElementById('texto-narracao').innerText = "O mestre sapo acalmou os ombros! Mas o ensopado ainda parece opaco, triste... Olhe para aquelas canecas vazias na parede de fundo. Qual ingrediente pode devolver o brilho, a alegria e as boas memórias para a culinária do Giselo?";
+            
+            liberarFrascos();
+            etapaCozinha = "precisa_estrela";
+        }
+
+        function finalizarJogo() {
+            definirFalante("Narrador");
+            document.getElementById('texto-narracao').innerText = "Compreendendo as dores ocultas no ambiente, você usou a culinária alquímica para transformar exaustão e solidão em acolhimento genuíno. A Fase 2 foi concluída com sucesso!";
+            
+            const containerBotoes = document.getElementById('botoes-comando');
+            containerBotoes.style.display = 'block';
+            containerBotoes.innerHTML = `<button class="btn-proximo" onclick="voltarAoMapa()">Guardar Essência e Voltar ao Mapa</button>`;
+        }
+
+        function definirFalante(nome) {
+            const label = document.getElementById('nome-falante');
+            label.innerText = nome;
+            if (nome === "Chef Giselo") label.style.color = "#c0392b";
+            if (nome === "Goonie") label.style.color = "#2980b9";
+            if (nome === "Narrador") label.style.color = "#8b5a2b";
+        }
+
+        function exibirBotaoAvanco(textoBtn, acaoJs) {
+            const box = document.getElementById('botoes-comando');
+            box.style.display = 'block';
+            box.innerHTML = `<button class="btn-proximo" onclick="${acaoJs}">${textoBtn}</button>`;
+        }
+
+        function ocultarBotaoAvanco() {
+            document.getElementById('botoes-comando').style.display = 'none';
+        }
+
+        function liberarFrascos() {
+            document.getElementById('frasco-lotus').disabled = false;
+            document.getElementById('frasco-espinho').disabled = false;
+            document.getElementById('frasco-estrela').disabled = false;
+        }
+
+        function bloquearFrascos() {
+            document.getElementById('frasco-lotus').disabled = true;
+            document.getElementById('frasco-espinho').disabled = true;
+            document.getElementById('frasco-estrela').disabled = true;
+        }
+
+        function voltarAoMapa() {
+            localStorage.setItem('fase2_concluida', 'true');
+            window.location.href = 'mapa.html'; 
+        }
+    </script>
+</body>
+</html>
